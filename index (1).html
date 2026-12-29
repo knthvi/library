@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library of Kunthavi</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff3d6;--bg2:#ffdccb;--ink:#3d2c52;--card:#fffdf6;--wood:#c98f62;--orb:#ffc83d}
+:root.moon{color-scheme:dark;--bg:#1d1b3f;--bg2:#3b2f66;--ink:#f3efff;--card:#2e2957;--wood:#7a5a8c;--orb:#f6f1c9}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--bg2)) fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:1.5rem 1rem;text-align:center}
+h1{font:700 2.8rem/1.1 Gaegu,cursive;margin:.6rem 0}
+.orb{width:74px;height:74px;border-radius:50%;margin:auto;border:0;background:var(--orb);box-shadow:0 0 32px var(--orb);cursor:pointer}
+.moon .orb{background:transparent;box-shadow:inset -20px -8px 0 var(--orb);filter:drop-shadow(0 0 12px var(--orb))}
+input,button,.go{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--wood);border-radius:999px;padding:.4rem .9rem}
+input{width:100%;box-sizing:border-box}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.7rem 0}
+button{cursor:pointer}nav button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:1.6rem 1rem;list-style:none;padding:0;align-items:start}
+.book{all:unset;display:block;width:100%;cursor:pointer}
+.cover{display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;overflow:hidden;border-radius:4px;box-shadow:0 6px 14px #0003;color:#33244a;font:700 1.1rem/1.15 Gaegu,cursive;padding:0;transition:transform .15s}
+.cover span{padding:.5rem;overflow-wrap:anywhere}.cover img{width:100%;height:100%;object-fit:cover}
+.book:hover .cover,.book:focus-visible .cover{transform:translateY(-6px)}.book:focus-visible .cover{outline:3px solid var(--ink)}
+.cap{display:block;font-size:.75rem;line-height:1.3;margin-top:.5rem;visibility:hidden}
+.book:hover .cap,.book:focus-visible .cap{visibility:visible}
+@media(hover:none){.cap{visibility:visible}}
+#dc{width:120px;margin:0 auto 1rem}
+dialog{width:min(20rem,80vw);background:var(--card);color:var(--ink);border:2px dashed var(--wood);border-radius:14px;padding:1.4rem;text-align:center}
+dialog::backdrop{background:#1d1b3faa}
+h2{font:700 1.8rem/1.15 Gaegu,cursive;margin:0}
+.stamp{display:inline-block;transform:rotate(-6deg);border:3px double;border-radius:6px;padding:.1rem .7rem;font-weight:700;color:#2f7d5b}
+.moon .stamp{color:#9fe3c0}.stamp.loan,.moon .stamp.loan{color:#e0567a}
+.go{display:inline-block;text-decoration:none;margin:.3rem}
+@media(prefers-reduced-motion:reduce){.cover{transition:none}.book:hover .cover{transform:none}}
+</style></head><body><main>
+<button class="orb" id="orb" aria-label="Switch between sunshine and moonlight"></button>
+<h1>Library of Kunthavi</h1>
+<p>🪴 📚 🐈<br>Tap a cover to see its library card, then ask me to borrow it. Tap the sun or moon to change the sky.</p>
+<input id="q" type="search" placeholder="Search title or author" aria-label="Search title or author"><nav id="n"></nav><p id="c" aria-live="polite"></p><ul id="l"></ul></main>
+<dialog id="d"><div class="cover" id="dc"></div><h2 id="dt"></h2><p id="da"></p><p><span id="ds"></span></p><a class="go" id="dl" target="_blank" rel="noopener">Look it up</a><form method="dialog"><button>Put it back</button></form></dialog>
+<script>
+const B=[["The Gatekeeper", "Nuraliah Norasid", "F", ""], ["Stories of the True", "Jeyamohan", "F", ""], ["The South", "Tash Aw", "F", ""], ["Ministry of Moral Panic", "Amanda Lee Koe", "F", ""], ["What the Tongue Remembers", "Anita Devi Pillai", "O", ""], ["The Beautiful and Damned", "F. Scott Fitzgerald", "F", ""], ["Thomas Hardy: Collected Works", "Thomas Hardy", "F", ""], ["The Pelican Brief", "John Grisham", "F", ""], ["Lost Islamic History", "Firas Alkhateeb", "N", ""], ["Just Kids", "Patti Smith", "N", ""], ["DEY", "Shivram Gopinath", "P", ""], ["Nine Yard Sarees", "Prasanthi Ram", "F", ""], ["The Kite Runner", "Khaled Hosseini", "F", ""], ["Devotions", "Mary Oliver", "P", ""], ["Small Boat", "Vincent Delecroix", "F", ""], ["The Vanishing Half", "Brit Bennett", "F", ""], ["Why Marx Was Right", "Terry Eagleton", "N", ""], ["When We Cease to Understand the World", "Benjamín Labatut", "F", ""], ["The Da Vinci Code", "Dan Brown", "F", ""], ["Dune", "Frank Herbert", "F", ""], ["Marx: A Very Short Introduction", "Peter Singer", "N", ""], ["Hegel: A Very Short Introduction", "Peter Singer", "N", ""], ["The Great Gatsby", "F. Scott Fitzgerald", "F", ""], ["David and Goliath", "Malcolm Gladwell", "N", ""], ["Negotiating Survival", "Ashley Jackson", "N", ""], ["The Hundred Years' War on Palestine", "Rashid Khalidi", "N", ""], ["When Breath Becomes Air", "Paul Kalanithi", "N", ""], ["No Matter the Wreckage", "Sarah Kay", "P", ""], ["Odeon", "Theophilus Kwek", "P", ""], ["Commonwealth", "Theophilus Kwek", "P", ""], ["Homesick", "Nor", "O", ""], ["Ginsberg, Sing Me a Jiwang Song", "Nor", "P", "loan"], ["We Make Spaces Divine", "Pooja Nansi", "P", ""], ["Our Wings as One", "Siyuan Aw", "G", "https://kinokuniya.com.sg/products/9782878683035"], ["Fruit Fly", "Josh Silver", "F", ""], ["Fierceland", "Omar Musa", "F", ""], ["The Prophet", "Kahlil Gibran", "P", ""], ["Nausea", "Jean-Paul Sartre", "F", ""], ["East of Eden", "John Steinbeck", "F", ""], ["I Who Have Never Known Men", "Jacqueline Harpman", "F", ""], ["The Correspondent", "Virginia Evans", "F", ""], ["We Have Always Lived in the Castle", "Shirley Jackson", "F", ""], ["Notes of a Native Son", "James Baldwin", "N", ""], ["Crush", "Richard Siken", "P", ""], ["Spice", "Roger Crowley", "N", ""], ["The Metamorphosis and Other Stories", "Franz Kafka", "F", ""], ["Notes from Underground and The Double", "Fyodor Dostoevsky", "F", ""], ["No Boundary", "Ken Wilber", "N", ""], ["Self-Compassion", "Kristin Neff", "N", ""], ["Great Expectations", "Charles Dickens", "F", ""], ["Moby-Dick", "Herman Melville", "F", ""], ["Network (screenplay)", "Paddy Chayefsky", "O", ""], ["The Shepherd's Calendar", "John Clare", "P", ""], ["Song of Solomon", "Toni Morrison", "F", ""], ["The Wisdom of Insecurity", "Alan Watts", "N", ""], ["The Brothers Karamazov", "Fyodor Dostoevsky", "F", ""], ["The Priory of the Orange Tree", "Samantha Shannon", "F", ""], ["The Vegetarian", "Han Kang", "F", ""], ["Crime and Punishment", "Fyodor Dostoevsky", "F", ""], ["The Alchemist", "Paulo Coelho", "F", ""], ["The God of Small Things", "Arundhati Roy", "F", ""], ["Lords of the Deccan", "Anirudh Kanisetti", "N", ""], ["The Fellowship of the Ring", "J.R.R. Tolkien", "F", ""], ["Circe", "Madeline Miller", "F", ""], ["Teachings of Buddha", "Jack Kornfield", "N", ""], ["The Covenant of Water", "Abraham Verghese", "F", ""], ["Pride and Prejudice", "Jane Austen", "F", ""], ["The Bluest Eye", "Toni Morrison", "F", ""], ["The Glass Palace", "Amitav Ghosh", "F", ""], ["The Wretched of the Earth", "Frantz Fanon", "N", ""], ["Three Beauties", "Anton Chekhov", "F", ""], ["War and Peace", "Leo Tolstoy", "F", ""]],C={A:"All",F:"Fiction",P:"Poetry",N:"Non-fiction",G:"Graphic",O:"Other"},P=["#ffb3ba","#ffd59e","#fff09e","#bfe8c2","#aedcf5","#cdc1ff","#f7c3ea"];let f="A";
+const key=t=>t.replace(/^(The|A) /,"");B.sort((a,b)=>key(a[0]).localeCompare(key(b[0])));
+const found={},queue=[];let busy=false;
+try{Object.assign(found,JSON.parse(localStorage.getItem("covers")||"{}"))}catch(e){}
+// Your own photos: add "Book title":"filename.jpg" here and upload the file beside index.html
+const MINE={};
+function paint(box,b){const src=MINE[b[0]]||(found[b[0]]?"https://covers.openlibrary.org/b/id/"+found[b[0]]+"-M.jpg":"");
+if(!src)return;const im=new Image();im.alt="";im.onload=()=>{if(box.dataset.t==b[0]){box.textContent="";box.append(im)}};im.src=src}
+function fill(box,b,i){box.dataset.t=b[0];box.style.background=P[i%P.length];box.textContent="";const t=document.createElement("span");t.textContent=b[0];box.append(t);paint(box,b)}
+async function next(){if(busy||!queue.length)return;busy=true;const [box,b]=queue.shift();
+if(!(b[0] in found)){try{const u=new URLSearchParams({title:b[0].replace(" (screenplay)",""),fields:"cover_i",limit:1});if(b[1]&&b[1]!="Nor")u.set("author",b[1]);
+const r=await fetch("https://openlibrary.org/search.json?"+u);if(r.ok){const j=await r.json();found[b[0]]=j.docs[0]?.cover_i||0;try{localStorage.setItem("covers",JSON.stringify(found))}catch(e){}}}catch(e){}
+await new Promise(r=>setTimeout(r,400))}
+paint(box,b);busy=false;next()}
+const skip=["Our Wings as One","Homesick","Ginsberg, Sing Me a Jiwang Song","Network (screenplay)"];
+function show(b,i){const [t,a,g,x]=b;dt.textContent=t;da.textContent=a;fill(dc,b,i);ds.textContent=x=="loan"?"On loan":"Available";ds.className="stamp"+(x=="loan"?" loan":"");
+dl.href=x.startsWith("http")?x:"https://www.goodreads.com/search?q="+encodeURIComponent((t.replace(" (screenplay)","")+" "+a).trim());d.showModal()}
+function draw(){const s=q.value.toLowerCase();l.textContent="";queue.length=0;let k=0;
+B.forEach((b,i)=>{const [t,a,g,x]=b;if((f!="A"&&f!=g)||!(t+" "+a).toLowerCase().includes(s))return;k++;
+const li=document.createElement("li"),e=document.createElement("button"),v=document.createElement("span"),m=document.createElement("span");
+e.className="book";v.className="cover";m.className="cap";fill(v,b,i);m.textContent=[t,a,x=="loan"?"On loan":""].filter(Boolean).join(", ");
+e.append(v,m);e.onclick=()=>show(b,i);li.append(e);l.append(li);if(!skip.includes(t))queue.push([v,b])});
+c.textContent=k?k+(k==1?" book":" books"):"No matches. Try another word or choose All.";next()}
+for(const g in C){const b=document.createElement("button");b.textContent=C[g];b.setAttribute("aria-pressed",g==f);b.onclick=()=>{f=g;[...n.children].forEach(e=>e.setAttribute("aria-pressed",e==b));draw()};n.append(b)}
+const h=new Date().getHours();document.documentElement.classList.toggle("moon",h<7||h>=19);
+orb.onclick=()=>document.documentElement.classList.toggle("moon");q.oninput=draw;draw();
+</script></body></html>
